@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if nv %}Sửa{% else %}Thêm{% endif %} nhân viên{% endblock %}
+{% block content %}
+<h1>{% if nv %}Sửa{% else %}Thêm{% endif %} nhân viên</h1>
+<div class="box">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Lưu</button>
+    <a href="{% url 'nhan_vien' %}">Hủy</a>
+  </form>
+</div>
+{% endblock %}

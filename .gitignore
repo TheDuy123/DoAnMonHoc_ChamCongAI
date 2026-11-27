@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+superuser.txt
+dataset/
+media/
+*.mp4
+.env
+.vscode/

@@ -1,0 +1,108 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chấm công</title>
+<style>
+  body{margin:0;background:#111;color:#fff;font-family:Segoe UI,Arial,sans-serif;text-align:center}
+  video {
+    width: 1000px;
+    max-width: 95%;
+    height: auto;
+    border-radius: 10px;
+    transform: scaleX(-1);
+    margin-top: 16px;
+}
+  #kq{font-size:40px;font-weight:700;min-height:60px;margin:12px 0}
+  .ok{color:#4ade80}.loi{color:#f87171}.cho{color:#9ca3af}
+  .thanh{background:#1f2937;padding:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:14px}
+  select,input,button{padding:6px;border-radius:6px;border:0}
+</style>
+</head>
+<body>
+{% csrf_token %}
+<video id="video" autoplay playsinline muted></video>
+<div id="kq" class="cho">Đang khởi động camera...</div>
+
+<div class="thanh">
+  <select id="cam"></select>
+  <a href="{% url 'dashboard' %}" style="color:#9ca3af">← Dashboard</a>
+</div>
+
+<script>
+    const URL_CC = "{% url 'api_cham_cong' %}";
+    const CSRF = document.querySelector("[name=csrfmiddlewaretoken]").value;
+    const $ = id => document.getElementById(id);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const SO_KHUNG = 6, GIAN_CACH = 250;
+    let stream;
+    
+    function hien(t, cls) { $("kq").textContent = t; $("kq").className = cls; }
+    
+    async function batCam(id) {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia(
+        {video: {deviceId: id ? {exact: id} : undefined, width: 1280, height: 720}});
+      const v = $("video");
+      v.srcObject = stream;
+      await new Promise(r => { if (v.videoWidth) r(); else v.onloadedmetadata = r; });
+      await v.play().catch(() => {});
+    }
+    async function khoiTao() {
+      await batCam();
+      const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+      $("cam").innerHTML = ds.map(d => `<option value="${d.deviceId}">${d.label || "Camera"}</option>`).join("");
+      const c270 = ds.find(d => /c270/i.test(d.label));
+      if (c270) { $("cam").value = c270.deviceId; await batCam(c270.deviceId); }
+    }
+    $("cam").onchange = () => batCam($("cam").value);
+    
+    function chup() {
+      const v = $("video");
+      if (!v.videoWidth) return Promise.resolve(null);
+      const c = document.createElement("canvas");
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      return new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+    }
+    const HD = {vao: "đã vào ca", ra: "đã ra ca", trung: "vừa chấm công rồi"};
+    
+    async function quet() {
+      const fd = new FormData();
+      fd.append("csrfmiddlewaretoken", CSRF);
+      let n = 0;
+      for (let i = 0; i < SO_KHUNG; i++) {
+        const b = await chup();
+        if (b) { fd.append("images", b, `f${i}.jpg`); n++; }
+        await sleep(GIAN_CACH);
+      }
+      if (!n) return {ok: false, trong: true, msg: "Không thấy mặt"};
+      return (await fetch(URL_CC, {method: "POST", body: fd})).json();
+    }
+    
+    async function vong() {
+      while (true) {
+        try {
+          const kq = await quet();
+          if (kq.ok) {
+            hien(`Xin chào ${kq.ten}, ${HD[kq.hanh_dong]}`, "ok");
+            await sleep(4000);
+          } else if (kq.trong) {
+            hien(kq.msg === "Không thấy mặt" ? "Mời đứng trước camera" : kq.msg, "cho");
+            await sleep(800);
+          } else {
+            hien(kq.msg, "loi");
+            await sleep(3000);
+          }
+        } catch (e) {
+          hien("Lỗi: " + e.message, "loi");
+          await sleep(3000);
+        }
+      }
+    }
+    
+    khoiTao().then(vong).catch(e => hien("Không mở được camera: " + e.message, "loi"));
+    </script>
+</body>
+</html>

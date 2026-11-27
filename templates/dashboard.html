@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard chấm công</h1>
+
+<div class="cards">
+  <div class="card"><span>Tổng nhân viên</span><b>{{ tong_nv }}</b></div>
+  <div class="card green"><span>Đã chấm công hôm nay</span><b>{{ da_cham }}</b></div>
+  <div class="card orange"><span>Đi trễ hôm nay</span><b>{{ di_tre }}</b></div>
+  <div class="card orange"><span>Chưa chấm công</span><b>{{ chua_cham }}</b></div>
+  <div class="card red"><span>Mệt mỏi cao hôm nay</span><b>{{ met_cao }}</b></div>
+  <div class="card red"><span>Vượt 48h/tuần</span><b>{{ vuot48|length }}</b></div>
+</div>
+
+<div class="grid">
+  <div class="box"><h3>Giờ làm 7 ngày qua</h3><canvas id="c1"></canvas></div>
+  <div class="box"><h3>Giờ làm theo ca</h3><canvas id="c2"></canvas></div>
+  <div class="box"><h3>Mức mệt mỏi (1-5)</h3><canvas id="c3"></canvas></div>
+</div>
+
+{% if vuot48 %}
+<div class="box">
+  <h3>Cảnh báo vượt 48 giờ/tuần</h3>
+  {% for ten, h in vuot48.items %}<p class="warn">{{ ten }}: {{ h }} giờ</p>{% endfor %}
+</div>
+{% endif %}
+
+<div class="box">
+  <h3>Chấm công gần đây</h3>
+  <table>
+    <tr><th>Mã NV</th><th>Họ tên</th><th>Giờ vào</th><th>Giờ ra</th><th>Ca</th><th>Đi trễ</th><th>Tin cậy</th><th>Mệt</th></tr>
+    {% for c in gan_day %}
+    <tr>
+      <td>{{ c.nhan_vien.ma_nv }}</td><td>{{ c.nhan_vien.ho_ten }}</td>
+      <td>{{ c.gio_vao|date:"d/m H:i" }}</td>
+      <td>{{ c.gio_ra|date:"d/m H:i"|default:"-" }}</td>
+      <td>{{ c.ca.ten|default:"-" }}</td>
+      <td>{% if c.tre is None %}-{% elif c.tre %}<span class="warn">{{ c.tre }} phút</span>{% else %}Đúng giờ{% endif %}</td>
+      <td>{{ c.do_tin_cay|floatformat:2|default:"-" }}</td>
+      <td>{{ c.muc_met|default:"-" }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="8">Chưa có dữ liệu chấm công.</td></tr>{% endfor %}
+  </table>
+</div>
+
+{{ chart|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<script>
+const D = JSON.parse(document.getElementById("chart-data").textContent);
+new Chart(document.getElementById("c1"), {type:"bar",
+  data:{labels:D.ngay, datasets:[{label:"Giờ", data:D.gio_ngay, backgroundColor:"#3b82f6"}]}});
+new Chart(document.getElementById("c2"), {type:"doughnut",
+  data:{labels:D.ca_ten, datasets:[{data:D.ca_gio}]}});
+new Chart(document.getElementById("c3"), {type:"bar",
+  data:{labels:["1","2","3","4","5"], datasets:[{label:"Lượt", data:D.met,
+  backgroundColor:["#16a34a","#84cc16","#eab308","#f97316","#dc2626"]}]},
+  options:{plugins:{legend:{display:false}}}});
+</script>
+{% endblock %}

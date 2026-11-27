@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Nhân viên{% endblock %}
+{% block content %}
+<h1>Nhân viên</h1>
+<p><a href="{% url 'nhan_vien_them' %}">+ Thêm nhân viên</a></p>
+<div class="box">
+  <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%">
+    <tr><th>Mã</th><th>Họ tên</th><th>Ca mặc định</th><th>Đang làm</th><th>Số embedding</th><th></th></tr>
+    {% for n in ds %}
+    <tr>
+      <td>{{ n.ma_nv }}</td>
+      <td>{{ n.ho_ten }}</td>
+      <td>{{ n.ca_mac_dinh|default:"-" }}</td>
+      <td>{{ n.dang_lam|yesno:"Có,Không" }}</td>
+      <td>{{ n.so_emb }}</td>
+      <td>
+        <a href="{% url 'nhan_vien_sua' n.id %}">Sửa</a>
+        <form method="post" action="{% url 'nhan_vien_xoa' n.id %}" style="display:inline"
+              onsubmit="return confirm('Xóa {{ n.ho_ten }}? Sẽ xóa luôn chấm công và khuôn mặt đã đăng ký.')">
+          {% csrf_token %}<button type="submit">Xóa</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Chưa có nhân viên.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

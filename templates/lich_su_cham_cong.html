@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block title %}Lịch sử chấm công{% endblock %}
+
+{% block content %}
+<h1>Lịch sử chấm công</h1>
+
+<div class="box">
+    <h3>Bộ lọc</h3>
+
+    <form method="get">
+        <label>Nhân viên:</label>
+        <select name="nhan_vien">
+            <option value="">Tất cả nhân viên</option>
+            {% for nv in ds_nhan_vien %}
+                <option value="{{ nv.id }}"
+                    {% if nv_chon == nv.id|stringformat:"s" %}selected{% endif %}>
+                    {{ nv.ma_nv }} - {{ nv.ho_ten }}
+                </option>
+            {% endfor %}
+        </select>
+        <label>Từ ngày:</label>
+        <input type="date" name="tu_ngay" value="{{ tu_ngay }}">
+
+        <label>Đến ngày:</label>
+        <input type="date" name="den_ngay" value="{{ den_ngay }}">
+
+        <button type="submit">Lọc dữ liệu</button>
+        <a href="{% url 'lich_su_cham_cong' %}">Xóa bộ lọc</a>
+    </form>
+</div>
+
+<div class="box">
+    <h3>Danh sách chấm công</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Mã NV</th>
+                <th>Họ tên</th>
+                <th>Ngày</th>
+                <th>Giờ vào</th>
+                <th>Giờ ra</th>
+                <th>Ca làm</th>
+                <th>Độ tin cậy</th>
+                <th>Mức mệt</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for c in ds_cham_cong %}
+            <tr>
+                <td>{{ c.nhan_vien.ma_nv }}</td>
+                <td>{{ c.nhan_vien.ho_ten }}</td>
+                <td>{{ c.gio_vao|date:"d/m/Y" }}</td>
+                <td>{{ c.gio_vao|date:"H:i" }}</td>
+                <td>{{ c.gio_ra|date:"H:i"|default:"-" }}</td>
+                <td>{{ c.ca.ten|default:"-" }}</td>
+                <td>{{ c.do_tin_cay|floatformat:2|default:"-" }}</td>
+                <td>{{ c.muc_met|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8">Không có dữ liệu chấm công.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

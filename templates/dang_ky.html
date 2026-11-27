@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký khuôn mặt{% endblock %}
+{% block content %}
+<h1>Đăng ký khuôn mặt</h1>
+{% csrf_token %}
+
+<div class="box">
+  <label>Nhân viên:
+    <select id="nv">
+      {% for n in nhan_vien %}<option value="{{ n.id }}">{{ n.ma_nv }} - {{ n.ho_ten }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Trạng thái:
+    <select id="tt">
+      <option value="khongdeo">Không đeo gì</option>
+      <option value="kinh">Kính</option>
+    </select>
+  </label>
+  <label>Khoảng cách:
+    <select id="khoang">
+      <option value="gan">Gần (khoảng 0,5 m)</option>
+      <option value="xa">Xa (khoảng 1 m)</option>
+    </select>
+  </label>
+  <label>Ánh sáng:
+    <select id="sang">
+      <option value="thuong">Bình thường</option>
+      <option value="yeu">Yếu hơn (tắt bớt đèn)</option>
+    </select>
+  </label>
+  <label>Camera: <select id="cam"></select></label>
+  <button id="bat-dau" type="button">Bắt đầu lượt đăng ký</button>
+  <button id="xoa" type="button">Xóa hết đăng ký của trạng thái này</button>
+  <p>Gợi ý: làm 3-4 lượt (gần/thường, xa/thường, gần/yếu, xa/yếu). Mỗi lượt được cộng thêm, không xóa lượt trước.</p>
+</div>
+
+<div class="box" style="text-align:center">
+  <div style="position:relative;display:inline-block">
+    <video id="video" autoplay playsinline muted
+       style="width:1000px;max-width:95%;height:auto;border-radius:8px;transform:scaleX(-1)">
+    </video>
+    <div id="dem" style="position:absolute;top:10px;right:20px;font-size:60px;color:#fff;text-shadow:0 0 6px #000"></div>
+    <div id="mui" style="position:absolute;left:0;right:0;bottom:10px;font-size:64px;color:#fff;text-shadow:0 0 8px #000"></div>
+  </div>
+  <h2 id="huong-dan">Chọn nhân viên rồi nhấn "Bắt đầu lượt đăng ký"</h2>
+  <p id="mo-ta"></p>
+  <p id="thong-bao" class="warn"></p>
+  <p id="tong"></p>
+  <ul id="log" style="text-align:left;display:inline-block"></ul>
+</div>
+
+<script>
+// loai: thang | ngang | doc (server dùng để kiểm tra góc)
+const BUOC = [
+  {ten: "Nhìn thẳng",     loai: "thang", mui: "⏺", mt: "Nhìn thẳng vào camera, giữ yên đầu"},
+  {ten: "Quay trái nhẹ",  loai: "ngang", mui: "⬅️", mt: "Quay đầu sang trái khoảng 20-30°, mắt vẫn thấy camera"},
+  {ten: "Quay phải nhẹ",  loai: "ngang", mui: "➡️", mt: "Quay đầu sang phải khoảng 20-30°, mắt vẫn thấy camera"},
+  {ten: "Ngẩng nhẹ",      loai: "doc",   mui: "⬆️", mt: "Ngẩng cằm lên một chút, giữ mặt thẳng"},
+  {ten: "Cúi nhẹ",        loai: "doc",   mui: "⬇️", mt: "Cúi đầu xuống một chút, giữ mặt thẳng"},
+];
+const URL_XOA = "{% url 'api_xoa' %}", URL_THU = "{% url 'api_thu_anh' %}", URL_KT = "{% url 'api_kiem_tra' %}";
+const CSRF = document.querySelector("[name=csrfmiddlewaretoken]").value;
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let stream;
+
+async function batCam(id) {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia(
+    {video: {deviceId: id ? {exact: id} : undefined, width: 1280, height: 720}});
+  $("video").srcObject = stream;
+}
+async function khoiTao() {
+  await batCam();
+  const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+  $("cam").innerHTML = ds.map(d => `<option value="${d.deviceId}">${d.label || "Camera"}</option>`).join("");
+  const c270 = ds.find(d => /c270/i.test(d.label));
+  if (c270) { $("cam").value = c270.deviceId; await batCam(c270.deviceId); }
+}
+$("cam").onchange = () => batCam($("cam").value);
+
+function chup() {
+  const v = $("video"), c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0);
+  return new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+}
+async function gui(url, blob, loai) {
+  const fd = new FormData();
+  fd.append("csrfmiddlewaretoken", CSRF);
+  fd.append("nv", $("nv").value);
+  fd.append("thuoc_tinh", $("tt").value);
+  fd.append("khoang", $("khoang").value);
+  fd.append("loai", loai || "thang");
+  if (blob) fd.append("image", blob, "a.jpg");
+  return (await fetch(url, {method: "POST", body: fd})).json();
+}
+async function demNguoc(n) {
+  for (let i = n; i > 0; i--) { $("dem").textContent = i; await sleep(1000); }
+  $("dem").textContent = "";
+}
+function ghiLog(t) { const li = document.createElement("li"); li.textContent = t; $("log").appendChild(li); }
+
+$("xoa").onclick = async () => {
+  if (!confirm("Xóa toàn bộ embedding của nhân viên này ở trạng thái đang chọn?")) return;
+  await gui(URL_XOA);
+  $("tong").textContent = "Đã xóa.";
+  $("log").innerHTML = "";
+};
+
+$("bat-dau").onclick = async () => {
+  $("bat-dau").disabled = true; $("xoa").disabled = true;
+  $("log").innerHTML = ""; $("thong-bao").textContent = "";
+  const nhan = `${$("khoang").selectedOptions[0].text} / ${$("sang").selectedOptions[0].text}`;
+  ghiLog(`Lượt: ${nhan}`);
+  let tong = 0;
+  for (const b of BUOC) {
+    $("huong-dan").textContent = b.ten;
+    $("mo-ta").textContent = b.mt;
+    $("mui").textContent = b.mui;
+    await demNguoc(3);
+    let dat = 0, lan = 0;
+    while (dat < 2 && lan < 8) {
+      const kq = await gui(URL_THU, await chup(), b.loai); lan++;
+      if (kq.ok) { dat++; tong = kq.tong; $("thong-bao").textContent = ""; }
+      else { $("thong-bao").textContent = kq.msg; }
+      await sleep(600);
+    }
+    ghiLog(`${b.ten}: ${dat}/2 ảnh đạt` + (dat < 2 ? " (chưa đủ, nên làm lại lượt này)" : ""));
+  }
+  $("mui").textContent = ""; $("mo-ta").textContent = "";
+  $("huong-dan").textContent = "Kiểm tra: nhìn thẳng vào camera";
+  await demNguoc(3);
+  const kt = await gui(URL_KT, await chup(), "thang");
+  $("huong-dan").textContent = kt.ok ? "Lượt này thành công" : "Chưa đạt, hãy làm lại lượt này";
+  $("thong-bao").textContent = kt.msg;
+  $("tong").textContent = `Tổng embedding của trạng thái này: ${tong}`;
+  $("bat-dau").disabled = false; $("xoa").disabled = false;
+};
+khoiTao().catch(e => $("thong-bao").textContent = "Không mở được camera: " + e.message);
+</script>
+{% endblock %}

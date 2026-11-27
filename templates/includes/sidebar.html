@@ -1,0 +1,14 @@
+<nav class="sidebar">
+  <h3>Chấm công</h3>
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <a href="/cham-cong/" target="_blank">Chấm công</a>
+  <a href="{% url 'dang_ky' %}">Đăng ký khuôn mặt</a>
+  <a href="{% url 'nhan_vien' %}">Nhân viên</a>
+  <a href="/admin/quanly/calam/">Ca làm</a>
+  <a href="{% url 'lich_su_cham_cong' %}">Lịch sử chấm công</a>
+  <a href="{% url 'nhat_ky_nhan_dien' %}">Nhật ký nhận diện</a>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Đăng xuất</button>
+  </form>
+</nav>

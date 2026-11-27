@@ -1,0 +1,19 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Đăng nhập</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="login-page">
+  <form method="post" class="login-box">
+    {% csrf_token %}
+    <h2>Đăng nhập quản trị</h2>
+    {% if form.errors %}<p class="warn">Sai tên đăng nhập hoặc mật khẩu.</p>{% endif %}
+    <input type="text" name="username" placeholder="Tên đăng nhập" required>
+    <input type="password" name="password" placeholder="Mật khẩu" required>
+    <button type="submit">Đăng nhập</button>
+  </form>
+</body>
+</html>

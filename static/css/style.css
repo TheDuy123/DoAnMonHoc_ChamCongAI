@@ -1,0 +1,19 @@
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#111}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:#1f2937;color:#fff;padding:20px;display:flex;flex-direction:column;gap:10px}
+.sidebar a{color:#d1d5db;text-decoration:none;padding:8px 10px;border-radius:6px}
+.sidebar a:hover{background:#374151;color:#fff}
+.sidebar button{margin-top:20px;width:100%;padding:8px;border:0;border-radius:6px;background:#dc2626;color:#fff;cursor:pointer}
+.main{flex:1;padding:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px}
+.card,.box{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px #0002;margin-bottom:16px}
+.card b{display:block;font-size:30px;margin-top:6px}
+.green b{color:#16a34a}.orange b{color:#ea580c}.red b{color:#dc2626}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #e5e7eb;font-size:14px}
+.warn{color:#dc2626;font-weight:600}
+.login-page{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.login-box{background:#fff;padding:30px;border-radius:10px;box-shadow:0 2px 8px #0003;width:300px;display:flex;flex-direction:column;gap:12px}
+.login-box input{padding:10px;border:1px solid #d1d5db;border-radius:6px}
+.login-box button{padding:10px;border:0;border-radius:6px;background:#2563eb;color:#fff;cursor:pointer}

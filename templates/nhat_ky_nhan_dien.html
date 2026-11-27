@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký nhận diện{% endblock %}
+{% block content %}
+<h1>Nhật ký nhận diện</h1>
+<div class="box">
+    <h3>Bộ lọc</h3>
+    <form method="get">
+        <label>Nhân viên:</label>
+        <select name="nhan_vien">
+            <option value="">Tất cả nhân viên</option>
+
+            {% for nv in ds_nhan_vien %}
+                <option value="{{ nv.id }}"
+                    {% if nv_chon == nv.id|stringformat:"s" %}selected{% endif %}>
+                    {{ nv.ma_nv }} - {{ nv.ho_ten }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Từ ngày:</label>
+        <input type="date" name="tu_ngay" value="{{ tu_ngay }}">
+
+        <label>Đến ngày:</label>
+        <input type="date" name="den_ngay" value="{{ den_ngay }}">
+
+        <button type="submit">Lọc dữ liệu</button>
+
+        <a href="{% url 'nhat_ky_nhan_dien' %}">Xóa bộ lọc</a>
+    </form>
+</div>
+
+<div class="box">
+    <h3>Danh sách nhật ký</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nhân viên</th>
+                <th>Thời gian</th>
+                <th>Kết quả</th>
+                <th>Ảnh</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for nk in ds_nhat_ky %}
+                <tr>
+                    <td>
+                        {% if nk.nguoi_nhan %}
+                            {{ nk.nguoi_nhan.ma_nv }} - {{ nk.nguoi_nhan.ho_ten }}
+                        {% else %}
+                            Không xác định
+                        {% endif %}
+                    </td>
+
+                    <td>{{ nk.thoi_gian|date:"d/m/Y H:i:s" }}</td>
+
+                    <td>
+                        {% if nk.ket_qua == "Thành công" %}
+                            <span class="success">Thành công</span>
+                        {% elif nk.ket_qua == "Không nhận diện" %}
+                            <span class="warn">Không nhận diện</span>
+                        {% elif nk.ket_qua == "Nghi ngờ ảnh giả" %}
+                            <span class="warn">Nghi ngờ ảnh giả</span>
+                        {% else %}
+                            {{ nk.ket_qua }}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if nk.anh %}
+                            <a href="{{ nk.anh.url }}" target="_blank">
+                                <img
+                                    src="{{ nk.anh.url }}"
+                                    alt="Ảnh nhận diện"
+                                    style="width:80px;height:80px;object-fit:cover;border-radius:8px;"
+                                >
+                            </a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+
+            {% empty %}
+                <tr>
+                    <td colspan="4">Chưa có nhật ký nhận diện.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
