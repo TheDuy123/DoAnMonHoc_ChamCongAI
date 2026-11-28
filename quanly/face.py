@@ -4,9 +4,9 @@ from insightface.app import FaceAnalysis
 
 from . import anti_spoof
 
-NGUONG = 0.40     
+NGUONG = 0.4          # độ giống tối thiểu (cosine) để coi là cùng một người
 NGUONG_THAT = 0.4      # điểm người thật tối thiểu. Đặt 0.0 để chỉ ghi nhật ký, không chặn
-DET_MIN = 0.45          # độ tin cậy phát hiện mặt tối thiểu
+DET_MIN = 0.6          # độ tin cậy phát hiện mặt tối thiểu
 MAT_MIN = {"gan": 150, "xa": 110}   # chiều rộng mặt tối thiểu (px) theo khoảng cách
 MO_MIN = 10            # ngưỡng độ nét (Laplacian)
 _app = None
