@@ -18,13 +18,16 @@
   .ok{color:#4ade80}.loi{color:#f87171}.cho{color:#9ca3af}
   .thanh{background:#1f2937;padding:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:14px}
   select,input,button{padding:6px;border-radius:6px;border:0}
+  #phu{font-size:24px;min-height:36px;margin-bottom:8px}
+  #phu div{margin:4px 0}
+  .canhbao{color:#fbbf24}
 </style>
 </head>
 <body>
 {% csrf_token %}
 <video id="video" autoplay playsinline muted></video>
 <div id="kq" class="cho">Đang khởi động camera...</div>
-
+<div id="phu"></div>
 <div class="thanh">
   <select id="cam"></select>
   <a href="{% url 'dashboard' %}" style="color:#9ca3af">← Dashboard</a>
@@ -38,7 +41,10 @@
     const SO_KHUNG = 6, GIAN_CACH = 250;
     let stream;
     
-    function hien(t, cls) { $("kq").textContent = t; $("kq").className = cls; }
+    function hien(t, cls, phu) {
+      $("kq").textContent = t; $("kq").className = cls;
+      $("phu").innerHTML = (phu || []).map(p => `<div class="${p.cls}">${p.text}</div>`).join("");
+    }
     
     async function batCam(id) {
       if (stream) stream.getTracks().forEach(t => t.stop());
@@ -67,7 +73,7 @@
       return new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
     }
     const HD = {vao: "đã vào ca", ra: "đã ra ca", trung: "vừa chấm công rồi"};
-    
+    const MET = {1: "Tỉnh táo", 2: "Hơi mệt", 3: "Mệt vừa", 4: "Mệt nhiều", 5: "Rất mệt"};
     async function quet() {
       const fd = new FormData();
       fd.append("csrfmiddlewaretoken", CSRF);
@@ -82,25 +88,41 @@
     }
     
     async function vong() {
-      while (true) {
-        try {
-          const kq = await quet();
-          if (kq.ok) {
-            hien(`Xin chào ${kq.ten}, ${HD[kq.hanh_dong]}`, "ok");
-            await sleep(4000);
-          } else if (kq.trong) {
-            hien(kq.msg === "Không thấy mặt" ? "Mời đứng trước camera" : kq.msg, "cho");
-            await sleep(800);
-          } else {
-            hien(kq.msg, "loi");
-            await sleep(3000);
+  while (true) {
+    try {
+      const kq = await quet();
+      if (kq.ok) {
+        const phu = [];
+        if (kq.hanh_dong !== "trung") {
+          if (kq.muc_met) {
+            phu.push({
+              text: `Mức mệt mỏi: ${kq.muc_met}/5 (${MET[kq.muc_met]})`,
+              cls: kq.muc_met >= 4 ? "canhbao" : "ok"
+            });
+            if (kq.muc_met >= 4) {
+              phu.push({text: "Bạn có vẻ mệt, hãy nghỉ ngơi.", cls: "canhbao"});
+            }
           }
-        } catch (e) {
-          hien("Lỗi: " + e.message, "loi");
-          await sleep(3000);
+          phu.push({text: `Giờ làm tuần này: ${kq.gio_tuan}h`, cls: "cho"});
+          if (kq.vuot_gio) {
+            phu.push({text: "⚠ Đã vượt 48 giờ/tuần, hãy sắp xếp nghỉ ngơi!", cls: "loi"});
+          }
         }
+        hien(`Xin chào ${kq.ten}, ${HD[kq.hanh_dong]}`, "ok", phu);
+        await sleep(5000);
+      } else if (kq.trong) {
+        hien(kq.msg === "Không thấy mặt" ? "Mời đứng trước camera" : kq.msg, "cho");
+        await sleep(800);
+      } else {
+        hien(kq.msg, "loi");
+        await sleep(3000);
       }
+    } catch (e) {
+      hien("Lỗi: " + e.message, "loi");
+      await sleep(3000);
     }
+  }
+}
     
     khoiTao().then(vong).catch(e => hien("Không mở được camera: " + e.message, "loi"));
     </script>

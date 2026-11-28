@@ -4,11 +4,11 @@ from insightface.app import FaceAnalysis
 
 from . import anti_spoof
 
-NGUONG = 0.45     
-NGUONG_THAT = 0.5      # điểm người thật tối thiểu. Đặt 0.0 để chỉ ghi nhật ký, không chặn
-DET_MIN = 0.8          # độ tin cậy phát hiện mặt tối thiểu
+NGUONG = 0.40     
+NGUONG_THAT = 0.4      # điểm người thật tối thiểu. Đặt 0.0 để chỉ ghi nhật ký, không chặn
+DET_MIN = 0.45          # độ tin cậy phát hiện mặt tối thiểu
 MAT_MIN = {"gan": 150, "xa": 110}   # chiều rộng mặt tối thiểu (px) theo khoảng cách
-MO_MIN = 20            # ngưỡng độ nét (Laplacian)
+MO_MIN = 10            # ngưỡng độ nét (Laplacian)
 _app = None
 
 def get_app():

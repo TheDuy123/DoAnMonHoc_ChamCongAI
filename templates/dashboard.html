@@ -33,7 +33,7 @@
     <tr>
       <td>{{ c.nhan_vien.ma_nv }}</td><td>{{ c.nhan_vien.ho_ten }}</td>
       <td>{{ c.gio_vao|date:"d/m H:i" }}</td>
-      <td>{{ c.gio_ra|date:"d/m H:i"|default:"-" }}</td>
+      <td>{% if c.thieu_gio_ra %}<span class="warn">Thiếu giờ ra</span>{% else %}{{ c.gio_ra|date:"d/m H:i"|default:"-" }}{% endif %}</td>
       <td>{{ c.ca.ten|default:"-" }}</td>
       <td>{% if c.tre is None %}-{% elif c.tre %}<span class="warn">{{ c.tre }} phút</span>{% else %}Đúng giờ{% endif %}</td>
       <td>{{ c.do_tin_cay|floatformat:2|default:"-" }}</td>

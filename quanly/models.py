@@ -1,5 +1,6 @@
 from django.db import models
-
+from datetime import timedelta
+from django.utils import timezone
 class CaLam(models.Model):
     ten = models.CharField(max_length=50)
     gio_bd = models.TimeField()
@@ -20,6 +21,10 @@ class ChamCong(models.Model):
     ca = models.ForeignKey(CaLam, null=True, blank=True, on_delete=models.SET_NULL)
     do_tin_cay = models.FloatField(null=True, blank=True)
     muc_met = models.IntegerField(null=True, blank=True)  
+    ghi_chu = models.CharField(max_length=200, blank=True)
+    @property
+    def thieu_gio_ra(self):
+        return self.gio_ra is None and timezone.now() - self.gio_vao > timedelta(hours=16)
 
 class KhuonMatEmbedding(models.Model):
     nhan_vien = models.ForeignKey(NhanVien, on_delete=models.CASCADE)

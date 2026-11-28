@@ -21,4 +21,5 @@ urlpatterns = [
     path("api/cham-cong/", views.api_cham_cong, name="api_cham_cong"),
     path( "lich-su-cham-cong/",views.lich_su_cham_cong,name="lich_su_cham_cong"),
     path("nhat-ky-nhan-dien/",views.nhat_ky_nhan_dien,name="nhat_ky_nhan_dien"),
+    path("bao-cao/", views.bao_cao_thang, name="bao_cao_thang"),
 ]

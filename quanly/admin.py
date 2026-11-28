@@ -3,6 +3,7 @@
 from django.contrib import admin
 from .models import CaLam, NhanVien, ChamCong, KhuonMatEmbedding
 
+from .models import NhatKyNhanDien
 admin.site.register(CaLam)
 admin.site.register(KhuonMatEmbedding)
 
@@ -13,10 +14,9 @@ class NhanVienAdmin(admin.ModelAdmin):
 
 @admin.register(ChamCong)
 class ChamCongAdmin(admin.ModelAdmin):
-    list_display = ("nhan_vien", "gio_vao", "gio_ra", "ca", "muc_met")
-    list_filter = ("ca",)
-
-from .models import NhatKyNhanDien
+    list_display = ("nhan_vien", "gio_vao", "gio_ra", "ca", "ghi_chu")
+    list_filter = ("nhan_vien", "ca")
+    date_hierarchy = "gio_vao"
 
 @admin.register(NhatKyNhanDien)
 class NhatKyNhanDienAdmin(admin.ModelAdmin):

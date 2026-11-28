@@ -34,19 +34,27 @@ def api_xoa(request):
 @require_POST
 def api_thu_anh(request):
     nv = get_object_or_404(NhanVien, id=request.POST["nv"])
+    loai = request.POST.get("loai", "thang")
     kq, loi = face.phan_tich(
         _doc_anh(request),
-        loai=request.POST.get("loai", "thang"),
-        khoang=request.POST.get("khoang", "gan"))
+        loai=loai,
+        khoang=request.POST.get("khoang", "gan"),
+        kiem_that=(loai == "thang"))      # chỉ kiểm ở bước nhìn thẳng cho ổn định
     if loi:
         return JsonResponse({"ok": False, "msg": loi})
-    KhuonMatEmbedding.objects.create(
-        nhan_vien=nv, vector=kq["emb"], thuoc_tinh=request.POST["thuoc_tinh"])
-    tong = KhuonMatEmbedding.objects.filter(
-        nhan_vien=nv, thuoc_tinh=request.POST["thuoc_tinh"]).count()
+    d = kq.get("diem_that")
+    if d is not None and d < face.NGUONG_THAT:
+        return JsonResponse({"ok": False, "msg": "Nghi ngờ ảnh giả, không đăng ký"})
+    # Không cho trùng với nhân viên khác
+    khac = list(KhuonMatEmbedding.objects.exclude(nhan_vien=nv).values_list("vector", flat=True))
+    if khac:
+        sims = np.array(khac) @ np.array(kq["emb"])
+        if sims.max() >= face.NGUONG:
+            return JsonResponse({"ok": False,
+                                 "msg": "Khuôn mặt giống nhân viên khác, kiểm tra lại người được chọn"})
+    KhuonMatEmbedding.objects.create(nhan_vien=nv, vector=kq["emb"], thuoc_tinh=request.POST["thuoc_tinh"])
+    tong = KhuonMatEmbedding.objects.filter( nhan_vien=nv, thuoc_tinh=request.POST["thuoc_tinh"]).count()
     return JsonResponse({"ok": True, "msg": "Đạt", "tong": tong})
-
-
 @login_required
 @require_POST
 def api_kiem_tra(request):

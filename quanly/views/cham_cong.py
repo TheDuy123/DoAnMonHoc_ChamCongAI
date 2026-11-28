@@ -13,8 +13,10 @@ from .. import face
 from .. import met_moi
 CACH_BIET = 0.10
 TI_LE_PHIEU = 0.6
-CHONG_TRUNG_PHUT = 2
-
+CHONG_TRUNG_PHUT = 2#2
+RA_TOI_THIEU_PHUT = 10#30
+CA_TOI_DA_GIO = 16
+GIOI_HAN_TUAN_GIO = 48 
 def _giai_ma(f):
     return cv2.imdecode(
         np.frombuffer(f.read(), np.uint8),
@@ -37,45 +39,30 @@ def _top2(emb, M, ids):
 
 def _ghi_cong(nv, do_tin_cay, muc_met=None):
     """Trả về ('vao'|'ra'|'trung', bản ghi)."""
-
     now = timezone.now()
-    gan = ChamCong.objects.filter(
-        nhan_vien=nv
-    ).order_by("-gio_vao").first()
+    gan = ChamCong.objects.filter(nhan_vien=nv).order_by("-gio_vao").first()
     if gan:
         moc = gan.gio_ra or gan.gio_vao
         if now - moc < timedelta(minutes=CHONG_TRUNG_PHUT):
             return "trung", gan
-
-        if gan.gio_ra is None:
+        if gan.gio_ra is None and now - gan.gio_vao < timedelta(hours=CA_TOI_DA_GIO):
+            if now - gan.gio_vao < timedelta(minutes=RA_TOI_THIEU_PHUT):
+                return "trung", gan       
             gan.gio_ra = now
-
             if muc_met:
                 gan.muc_met = max(gan.muc_met or 0, muc_met)
-
             gan.save(update_fields=["gio_ra", "muc_met"])
             return "ra", gan
-
-    cc = ChamCong.objects.create(
-        nhan_vien=nv,
-        gio_vao=now,
-        ca=nv.ca_mac_dinh,
-        do_tin_cay=do_tin_cay,
-        muc_met=muc_met
-    )
+    cc = ChamCong.objects.create(nhan_vien=nv, gio_vao=now, ca=nv.ca_mac_dinh,
+                                 do_tin_cay=do_tin_cay, muc_met=muc_met)
     return "vao", cc
 
 def _ghi_nhat_ky(nv_id, s1, s2, diem_that,ear_tv, perclos, anh, ket_qua):
     now = timezone.now()
-    nk = None
-    # Chỉ gom những lượt nhận diện thành công
-    if ket_qua == "Thành công" and nv_id:
-        nk = NhatKyNhanDien.objects.filter(
-            nguoi_nhan_id=nv_id,
-            ket_qua="Thành công",
-            lan_cuoi_thay__gte=now - timedelta(seconds=15)
-        ).order_by("-lan_cuoi_thay").first()
-
+    nk = (NhatKyNhanDien.objects
+          .filter(nguoi_nhan_id=nv_id, ket_qua=ket_qua,
+                  lan_cuoi_thay__gte=now - timedelta(seconds=15))
+          .order_by("-lan_cuoi_thay").first())
     if nk:
         # Cập nhật nhật ký đang có
         nk.sim_top1 = s1
@@ -119,7 +106,13 @@ def cham_cong(request):
         "cham_cong.html",
         {"nhan_vien": NhanVien.objects.filter(dang_lam=True)}
     )
-
+def gio_trong_tuan(nv):
+    """Tổng giờ làm (các ca đã ra) từ thứ Hai đầu tuần đến nay."""
+    hom_nay = timezone.localdate()
+    dau_tuan = hom_nay - timedelta(days=hom_nay.weekday())
+    ds = ChamCong.objects.filter(nhan_vien=nv, gio_vao__date__gte=dau_tuan,
+                                 gio_ra__isnull=False)
+    return sum((c.gio_ra - c.gio_vao).total_seconds() for c in ds) / 3600
 @login_required
 @require_POST
 def api_cham_cong(request):
@@ -254,11 +247,14 @@ def api_cham_cong(request):
     )
     # Chấm công
     nv = NhanVien.objects.get(id=nv_id)
-    hd, _ = _ghi_cong(nv, s1, muc)
+    hd, _ = _ghi_cong(nv, s1, muc)     
+    gio_tuan = gio_trong_tuan(nv)
     return JsonResponse({
         "ok": True,
         "ten": nv.ho_ten,
         "hanh_dong": hd,
         "sim": round(s1, 2),
-        "muc_met": muc
+        "muc_met": muc,
+        "gio_tuan": round(gio_tuan, 1),
+        "vuot_gio": gio_tuan > GIOI_HAN_TUAN_GIO,
     })
