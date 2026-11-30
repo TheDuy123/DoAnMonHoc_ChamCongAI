@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo tháng{% endblock %}
+{% block content %}
+<h1>Báo cáo tháng {{ thang }}/{{ nam }}</h1>
+<div class="box">
+  <form method="get">
+    <label>Tháng:</label> <input type="number" name="thang" min="1" max="12" value="{{ thang }}">
+    <label>Năm:</label> <input type="number" name="nam" value="{{ nam }}">
+    <button type="submit">Xem</button>
+    <a href="?thang={{ thang }}&nam={{ nam }}&xuat=csv">Xuất CSV</a>
+  </form>
+</div>
+<div class="box">
+  <table>
+    <tr><th>Mã NV</th><th>Họ tên</th><th>Tổng giờ</th><th>Ngày công</th><th>Trễ</th>
+        <th>Về sớm</th><th>Mệt cao</th><th>Thiếu giờ ra</th><th>Tuần vượt 48h</th></tr>
+    {% for r in rows %}
+    <tr><td>{{ r.ma }}</td><td>{{ r.ten }}</td><td>{{ r.gio }}</td><td>{{ r.ngay }}</td>
+        <td>{{ r.tre }}</td><td>{{ r.som }}</td><td>{{ r.met }}</td><td>{{ r.thieu }}</td>
+        <td>{{ r.vuot48 }}</td></tr>
+    {% empty %}<tr><td colspan="9">Chưa có dữ liệu.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
