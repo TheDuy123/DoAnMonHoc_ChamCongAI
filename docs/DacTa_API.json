@@ -1,0 +1,291 @@
+{
+   "swagger": "2.0",
+   "info": {
+      "title": "AI Cham Cong API",
+      "description": "API he thong cham cong bang nhan dien khuon mat Django",
+      "version": "1.0.0"
+   },
+   "host": "127.0.0.1:8000",
+   "basePath": "/",
+   "schemes": [
+      "http"
+   ],
+   "tags": [
+      {
+         "name": "KhuonMat",
+         "description": "API dang ky, kiem tra va xoa du lieu khuon mat"
+      },
+      {
+         "name": "ChamCong",
+         "description": "API nhan dien khuon mat va cham cong"
+      }
+   ],
+   "paths": {
+      "/api/xoa/": {
+         "post": {
+            "tags": [
+               "KhuonMat"
+            ],
+            "summary": "Xoa embedding khuon mat",
+            "description": "Xoa du lieu embedding cua nhan vien theo thuoc tinh khuon mat.",
+            "consumes": [
+               "application/x-www-form-urlencoded"
+            ],
+            "parameters": [
+               {
+                  "name": "nv",
+                  "in": "formData",
+                  "required": true,
+                  "type": "integer",
+                  "description": "ID nhan vien"
+               },
+               {
+                  "name": "thuoc_tinh",
+                  "in": "formData",
+                  "required": true,
+                  "type": "string",
+                  "description": "Thuoc tinh khuon mat can xoa"
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "Xu ly thanh cong",
+                  "schema": {
+                     "type": "object",
+                     "properties": {
+                        "ok": {
+                           "type": "boolean",
+                           "example": true
+                        }
+                     }
+                  }
+               },
+               "302": {
+                  "description": "Chua dang nhap"
+               },
+               "405": {
+                  "description": "Khong dung phuong thuc POST"
+               }
+            }
+         }
+      },
+      "/api/thu-anh/": {
+         "post": {
+            "tags": [
+               "KhuonMat"
+            ],
+            "summary": "Dang ky khuon mat",
+            "description": "Phan tich anh va luu embedding khuon mat cho nhan vien.",
+            "consumes": [
+               "multipart/form-data"
+            ],
+            "parameters": [
+               {
+                  "name": "nv",
+                  "in": "formData",
+                  "required": true,
+                  "type": "integer",
+                  "description": "ID nhan vien"
+               },
+               {
+                  "name": "thuoc_tinh",
+                  "in": "formData",
+                  "required": true,
+                  "type": "string",
+                  "description": "Thuoc tinh khuon mat"
+               },
+               {
+                  "name": "loai",
+                  "in": "formData",
+                  "required": false,
+                  "type": "string",
+                  "default": "thang",
+                  "description": "Loai goc khuon mat"
+               },
+               {
+                  "name": "khoang",
+                  "in": "formData",
+                  "required": false,
+                  "type": "string",
+                  "default": "gan",
+                  "description": "Khoang cach khuon mat"
+               },
+               {
+                  "name": "anh",
+                  "in": "formData",
+                  "required": true,
+                  "type": "file",
+                  "description": "Anh khuon mat"
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "Ket qua dang ky khuon mat",
+                  "schema": {
+                     "type": "object",
+                     "properties": {
+                        "ok": {
+                           "type": "boolean",
+                           "example": true
+                        },
+                        "msg": {
+                           "type": "string",
+                           "example": "Dat"
+                        },
+                        "tong": {
+                           "type": "integer",
+                           "example": 5
+                        }
+                     }
+                  }
+               },
+               "302": {
+                  "description": "Chua dang nhap"
+               },
+               "405": {
+                  "description": "Khong dung phuong thuc POST"
+               }
+            }
+         }
+      },
+      "/api/kiem-tra/": {
+         "post": {
+            "tags": [
+               "KhuonMat"
+            ],
+            "summary": "Kiem tra khuon mat",
+            "description": "So sanh khuon mat trong anh voi embedding da dang ky.",
+            "consumes": [
+               "multipart/form-data"
+            ],
+            "parameters": [
+               {
+                  "name": "nv",
+                  "in": "formData",
+                  "required": true,
+                  "type": "integer",
+                  "description": "ID nhan vien"
+               },
+               {
+                  "name": "thuoc_tinh",
+                  "in": "formData",
+                  "required": true,
+                  "type": "string",
+                  "description": "Thuoc tinh khuon mat"
+               },
+               {
+                  "name": "khoang",
+                  "in": "formData",
+                  "required": false,
+                  "type": "string",
+                  "default": "gan",
+                  "description": "Khoang cach khuon mat"
+               },
+               {
+                  "name": "anh",
+                  "in": "formData",
+                  "required": true,
+                  "type": "file",
+                  "description": "Anh khuon mat can kiem tra"
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "Ket qua kiem tra",
+                  "schema": {
+                     "type": "object",
+                     "properties": {
+                        "ok": {
+                           "type": "boolean",
+                           "example": true
+                        },
+                        "sim": {
+                           "type": "number",
+                           "format": "float",
+                           "example": 0.89
+                        },
+                        "msg": {
+                           "type": "string",
+                           "example": "Do giong 0.89"
+                        }
+                     }
+                  }
+               },
+               "302": {
+                  "description": "Chua dang nhap"
+               },
+               "405": {
+                  "description": "Khong dung phuong thuc POST"
+               }
+            }
+         }
+      },
+      "/api/cham-cong/": {
+         "post": {
+            "tags": [
+               "ChamCong"
+            ],
+            "summary": "Nhan dien khuon mat va cham cong",
+            "description": "Nhan nhieu anh tu camera, nhan dien nhan vien, kiem tra anh that, danh gia muc met moi va ghi nhan cham cong. Gui cac file anh voi ten truong images.\n",
+            "consumes": [
+               "multipart/form-data"
+            ],
+            "parameters": [
+               {
+                  "name": "images",
+                  "in": "formData",
+                  "required": true,
+                  "type": "file",
+                  "description": "Anh tu camera. API cho phep gui nhieu anh voi truong images."
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "Ket qua nhan dien va cham cong",
+                  "schema": {
+                     "type": "object",
+                     "properties": {
+                        "ok": {
+                           "type": "boolean",
+                           "example": true
+                        },
+                        "ten": {
+                           "type": "string",
+                           "example": "Nguyen Van A"
+                        },
+                        "hanh_dong": {
+                           "type": "string",
+                           "example": "vao"
+                        },
+                        "sim": {
+                           "type": "number",
+                           "format": "float",
+                           "example": 0.89
+                        },
+                        "muc_met": {
+                           "type": "string",
+                           "example": "Binh thuong"
+                        },
+                        "trong": {
+                           "type": "boolean",
+                           "description": "Co the xuat hien khi khong co khung hinh hop le",
+                           "example": true
+                        },
+                        "msg": {
+                           "type": "string",
+                           "example": "Khong nhan ra, hay thu lai"
+                        }
+                     }
+                  }
+               },
+               "302": {
+                  "description": "Chua dang nhap"
+               },
+               "405": {
+                  "description": "Khong dung phuong thuc POST"
+               }
+            }
+         }
+      }
+   }
+}
