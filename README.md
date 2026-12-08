@@ -1,11 +1,11 @@
 # Hệ thống chấm công bằng nhận diện khuôn mặt
 
-Ứng dụng web xây dựng bằng **Django**, cho phép chấm công nhân viên bằng khuôn mặt qua camera, kèm các chức năng chống giả mạo, ước lượng mức độ mệt mỏi và báo cáo giờ làm.
+Ứng dụng web xây dựng bằng **Django**, cho phép chấm công nhân viên bằng khuôn mặt qua camera, kèm các chức năng chống giả mạo, ước lượng mức độ mệt mỏi và dashboard thống kê.
 
 ## 1. Tính năng chính
 
 - **Quản lý nhân viên**: thêm, sửa, xóa nhân viên; gán ca làm mặc định; xem số embedding đã đăng ký.
-- **Đăng ký khuôn mặt**: thu thập nhiều ảnh theo 5 tư thế (nhìn thẳng, quay trái, quay phải, ngẩng, cúi). Hỗ trợ đăng ký theo trạng thái (không đeo gì / kính), khoảng cách (gần / xa) và điều kiện ánh sáng. Mỗi ảnh được kiểm tra chất lượng (độ tin cậy phát hiện, kích thước mặt, độ nét, góc đầu) trước khi lưu.
+- **Đăng ký khuôn mặt**: thu thập nhiều ảnh theo 5 tư thế (nhìn thẳng, quay trái, quay phải, ngẩng, cúi). Hỗ trợ đăng ký theo trạng thái (không đeo gì / kính), khoảng cách (gần / xa) và điều kiện ánh sáng.
 - **Chấm công tự động**: camera chụp liên tiếp 6 khung hình, hệ thống nhận diện bằng bỏ phiếu và tự xác định hành động vào ca, ra ca hoặc chấm công trùng.
 - **Chống giả mạo (anti-spoofing)**: sử dụng 2 mô hình MiniFASNet (ONNX) để tính điểm người thật; từ chối chấm công khi điểm thấp hơn ngưỡng.
 - **Đánh giá mệt mỏi**: tính EAR (Eye Aspect Ratio) và PERCLOS từ landmark khuôn mặt, quy đổi thành mức mệt từ 1 đến 5.
@@ -107,7 +107,7 @@ Mô hình `buffalo_l` của InsightFace được tải tự động ở lần ch
 
 1. **Tạo ca làm** trong trang Admin (`/admin/`), mô hình *CaLam* (tên ca, giờ bắt đầu, giờ kết thúc). Ca qua đêm được hỗ trợ.
 2. **Thêm nhân viên** tại `/nhan-vien/` và gán ca mặc định.
-3. **Đăng ký khuôn mặt** tại `/dang-ky/`: chọn nhân viên, trạng thái, khoảng cách, ánh sáng, rồi bấm "Bắt đầu lượt đăng ký" và làm theo hướng dẫn. Nên thực hiện 3 đến 4 lượt ở các điều kiện khác nhau (gần/xa, sáng thường/yếu).
+3. **Đăng ký khuôn mặt** tại `/dang-ky/`: chọn nhân viên, trạng thái, khoảng cách, ánh sáng, rồi bấm "Bắt đầu lượt đăng ký" và làm theo hướng dẫn. Nên thu thập đủ nhiều tư thế và điều kiện để tăng độ ổn định.
 4. **Chấm công** tại `/cham-cong/`: nhân viên đứng trước camera, hệ thống tự nhận diện và hiển thị kết quả.
 5. **Theo dõi** qua Dashboard, lịch sử chấm công, nhật ký nhận diện và báo cáo tháng (`/bao-cao/`).
 
@@ -178,7 +178,3 @@ Các ngưỡng nên được hiệu chỉnh lại theo camera và môi trường
 - Chưa có bộ kiểm thử tự động (`tests.py` còn trống).
 - Mô hình chạy trên CPU nên tốc độ phụ thuộc cấu hình máy.
 - Các ngưỡng nhận diện, anti-spoofing và mệt mỏi chưa được đánh giá định lượng trên tập dữ liệu lớn.
-
-## 11. Giấy phép
-
-Bổ sung thông tin giấy phép và nhóm thực hiện tại đây.
